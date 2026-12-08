@@ -3,6 +3,7 @@ package app;
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.awt.Window;
+import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.BorderFactory;
@@ -16,6 +17,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 
 public class Trabajo extends JFrame {
@@ -51,12 +54,12 @@ public class Trabajo extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        // PANEL PRINCIPAL
+        //panel principal
         JPanel panelSocios = new JPanel(new BorderLayout(10, 10));
         panelSocios.setBorder(
                 BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-        // FORMULARIO
+        //formulario
         JPanel formulario = new JPanel(new GridLayout(5, 2, 8, 8));
 
         lblNombre = new JLabel("Nombre:");
@@ -89,7 +92,7 @@ public class Trabajo extends JFrame {
         formulario.add(lblTipoCuenta);
         formulario.add(cmbTipo);
 
-        // BOTONES
+        //botones
         JPanel panelBotones = new JPanel(new GridLayout(2, 2, 8, 8));
 
         altaSocio = new JButton("ALTA SOCIO");
@@ -102,7 +105,7 @@ public class Trabajo extends JFrame {
         panelBotones.add(new JLabel());
         
 
-        // TABLA
+        //tabla
         String[] titulos = {
                 "Nombre",
                 "Apellidos",
@@ -130,7 +133,7 @@ public class Trabajo extends JFrame {
         panelSocios.add(scroll, BorderLayout.CENTER);
         panelSocios.add(panelBotones, BorderLayout.SOUTH);
 
-        // PESTAÑAS
+        //pestañas
         JTabbedPane pestanas = new JTabbedPane();
 
         pestanas.addTab("Gestión de Socios", panelSocios);
@@ -139,7 +142,51 @@ public class Trabajo extends JFrame {
 
         add(pestanas);
         
+        
+        //acción botón alta socio
+        altaSocio.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				annadirSocios();
+				
+			}
+		});
+        
+        tabla.getSelectionModel().addListSelectionListener(
+        		new ListSelectionListener() {
+					
+					@Override
+					public void valueChanged(ListSelectionEvent e) {
+						if(!e.getValueIsAdjusting()) {
+							cargarSocioSeleccionado();
+						}
+						
+					}
+				});
+        
+        //acción botón modificar socio
+        modificarSocio.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				modificarSocio();
+				
+			}
+		});
+        
+        //acción botón eliminar socio
+        eliminarSocio.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				eliminarSocio();
+				
+			}
+		});
+        
 		}
+    
     
 	    private boolean validarFormulario() {
 	    	String nombre = txtNombre.getText();
@@ -163,7 +210,65 @@ public class Trabajo extends JFrame {
 	    	String telefono = txtTelefono.getText().trim();
 	    	String edad = txtEdad.getText().trim();
 	    	String tipo = cmbTipo.getActionCommand();
+	    	
+	    	dtm.addRow(new Object[] {nombre, apellidos, telefono, edad, tipo});
+	    }
 	    
+	    private void modificarSocio() {
+	    	int fila = tabla.getSelectedRow();
+	    	
+	    	if(fila == -1) {
+	    		mostrarAviso("Selecciona un socio que quieras modificar.");
+	    		return;
+	    	}
+	    	
+	    	if(!validarFormulario()) {
+	    		return;
+	    	}
+	    	
+	    	String nombre = txtNombre.getText().trim();
+	    	String apellidos = txtApellidos.getText().trim();
+	    	int telefono = Integer.parseInt(txtTelefono.getText().trim());
+	    	int edad = Integer.parseInt(txtTelefono.getText().trim());
+	    	String tipo = cmbTipo.getActionCommand();
+	    	
+	    	dtm.setValueAt(nombre, fila, 0);
+	    	dtm.setValueAt(apellidos, fila, 1);
+	    	dtm.setValueAt(telefono, fila, 2);
+	    	dtm.setValueAt(edad, fila, 3);
+	    	dtm.setValueAt(tipo, fila, 4);
+	    }
+	    
+	    private void eliminarSocio() {
+	    	int fila = tabla.getSelectedRow();
+	    	
+	    	if(fila == -1) {
+	    		mostrarAviso("Selecciona el socio que quieres eliminar");
+	    		return;
+	    	}
+	    	String nombre = dtm.getValueAt(fila, 0).toString();
+	    	String apellidos = dtm.getValueAt(fila, 1).toString();
+
+	    	int respuesta = JOptionPane.showConfirmDialog(this, "¿Quieres eliminar a " + nombre + " " + apellidos + "?", "Confirmar eliminación", JOptionPane.YES_NO_OPTION);
+	    	
+	    	if(respuesta == JOptionPane.YES_OPTION) {
+	    		dtm.removeRow(fila);
+	    	}
+	    }
+	    
+	    private void cargarSocioSeleccionado() {
+	    	int fila = tabla.getSelectedRow();
+	    	
+	    	txtNombre.setText(dtm.getValueAt(fila, 0).toString());
+	    	txtApellidos.setText(dtm.getValueAt(fila, 1).toString());
+	    	txtTelefono.setText(dtm.getValueAt(fila, 2).toString());
+	    	txtEdad.setText(dtm.getValueAt(fila, 3).toString());
+	    	cmbTipo.setSelectedItem(dtm.getValueAt(fila, 4));
+
+	    }
+	    
+	    private void mostrarAviso(String mensaje) {
+	    	JOptionPane.showMessageDialog(this, mensaje, "Aviso", JOptionPane.INFORMATION_MESSAGE);
 	    }
 
     public static void main(String[] args) {
