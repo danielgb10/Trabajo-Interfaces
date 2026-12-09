@@ -21,7 +21,7 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 
-public class Trabajo extends JFrame {
+public class GestionSocios extends JPanel {
 
     // LABELS
     public JLabel lblNombre;
@@ -41,24 +41,19 @@ public class Trabajo extends JFrame {
     public JButton altaSocio;
     public JButton modificarSocio;
     public JButton eliminarSocio;
-
+    
     // TABLA
     public DefaultTableModel dtm;
     public JTable tabla;
     public JScrollPane scroll;
 
-    public Trabajo() {
-
-        setTitle("SPORTGIL");
-        setSize(900, 700);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
-
+    public GestionSocios() {
+        
         //panel principal
         JPanel panelSocios = new JPanel(new BorderLayout(10, 10));
         panelSocios.setBorder(
                 BorderFactory.createEmptyBorder(15, 15, 15, 15));
-
+        
         //formulario
         JPanel formulario = new JPanel(new GridLayout(5, 2, 8, 8));
 
@@ -119,29 +114,12 @@ public class Trabajo extends JFrame {
 
         scroll = new JScrollPane(tabla);
 
-        dtm.addRow(new Object[] {
-                "Daniel",
-                "Gil",
-                "600123123",
-                "20",
-                "Completa"
-        });
-        
-
-
         panelSocios.add(formulario, BorderLayout.NORTH);
         panelSocios.add(scroll, BorderLayout.CENTER);
-        panelSocios.add(panelBotones, BorderLayout.SOUTH);
-
-        //pestañas
-        JTabbedPane pestanas = new JTabbedPane();
-
-        pestanas.addTab("Gestión de Socios", panelSocios);
-        pestanas.addTab("Actividades y Reservas", new JPanel());
-        pestanas.addTab("Gráficas", new JPanel());
-
-        add(pestanas);
+        panelSocios.add(panelBotones, BorderLayout.SOUTH);        
         
+        setLayout(new BorderLayout());
+        add(panelSocios, BorderLayout.CENTER);
         
         //acción botón alta socio
         altaSocio.addActionListener(new ActionListener() {
@@ -161,7 +139,6 @@ public class Trabajo extends JFrame {
 						if(!e.getValueIsAdjusting()) {
 							cargarSocioSeleccionado();
 						}
-						
 					}
 				});
         
@@ -184,20 +161,23 @@ public class Trabajo extends JFrame {
 				
 			}
 		});
-        
 		}
-    
     
 	    private boolean validarFormulario() {
 	    	String nombre = txtNombre.getText();
 	    	
 	    	if(nombre.isEmpty()) {
-	    		JOptionPane.showMessageDialog(null, "Escriba el nombre del socio",
-	    				"Aviso", JOptionPane.INFORMATION_MESSAGE);
+	    		mostrarAviso("Escriba el nombre del socio");
 	    		txtNombre.requestFocusInWindow();
 	    		return false;
 	    	}
 	    	return true;
+	    }
+	    
+	    private int leerTelefono() {
+	    	int numeros = Integer.parseInt(txtTelefono.getText().trim());
+	    	
+	    	return numeros;
 	    }
 	    
 	    private void annadirSocios() {
@@ -207,7 +187,7 @@ public class Trabajo extends JFrame {
 	    	
 	    	String nombre = txtNombre.getText().trim();
 	    	String apellidos = txtApellidos.getText().trim();
-	    	String telefono = txtTelefono.getText().trim();
+	    	int telefono = leerTelefono();
 	    	String edad = txtEdad.getText().trim();
 	    	String tipo = cmbTipo.getActionCommand();
 	    	
@@ -254,6 +234,15 @@ public class Trabajo extends JFrame {
 	    	if(respuesta == JOptionPane.YES_OPTION) {
 	    		dtm.removeRow(fila);
 	    	}
+	    	
+	    	tabla.clearSelection();
+	    	
+	    	txtNombre.setText("");
+	    	txtApellidos.setText("");
+	    	txtTelefono.setText("");
+	    	txtEdad.setText("");
+	    	cmbTipo.setSelectedIndex(0);
+	    	txtNombre.requestFocusInWindow(); // para que txtNombre reciba el foco del teclado
 	    }
 	    
 	    private void cargarSocioSeleccionado() {
@@ -264,17 +253,9 @@ public class Trabajo extends JFrame {
 	    	txtTelefono.setText(dtm.getValueAt(fila, 2).toString());
 	    	txtEdad.setText(dtm.getValueAt(fila, 3).toString());
 	    	cmbTipo.setSelectedItem(dtm.getValueAt(fila, 4));
-
 	    }
 	    
 	    private void mostrarAviso(String mensaje) {
 	    	JOptionPane.showMessageDialog(this, mensaje, "Aviso", JOptionPane.INFORMATION_MESSAGE);
 	    }
-
-    public static void main(String[] args) {
-
-        Trabajo ventana = new Trabajo();
-        ventana.setVisible(true);
-
-    }
 }
