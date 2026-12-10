@@ -15,16 +15,17 @@ public class Principal extends JFrame {
         //pestañas
         JTabbedPane pestanas = new JTabbedPane();
 
-		GestionSocios gestionSocios = new GestionSocios();
-		ActividadesReservas actividadesReservas = new ActividadesReservas();
+        Graficas graficas = new Graficas();
+        ActividadesReservas actividades = new ActividadesReservas(graficas);
+        GestionSocios socios = new GestionSocios(actividades);
+        Ocupacion ocupacion = new Ocupacion();
         
-        pestanas.addTab("Gestión de Socios", gestionSocios);
-        pestanas.addTab("Actividades y Reservas", actividadesReservas);
-        pestanas.addTab("Gráficas", new JPanel());
-        
-        add(pestanas);
-        
+        pestanas.addTab("Gestión de socios", socios);
+        pestanas.addTab("Actividades y reservas", actividades);
+        pestanas.addTab("Gráficas", graficas);
+        pestanas.addTab("Ocupación", ocupacion);
 
+        add(pestanas);
 	}
 	public static void main(String[] args) {
 		Principal ventana = new Principal();

@@ -46,8 +46,11 @@ public class GestionSocios extends JPanel {
     public DefaultTableModel dtm;
     public JTable tabla;
     public JScrollPane scroll;
+    
+    private ActividadesReservas actividades;
 
-    public GestionSocios() {
+    public GestionSocios(ActividadesReservas actividades) {
+    	this.actividades = actividades;
         
         //panel principal
         JPanel panelSocios = new JPanel(new BorderLayout(10, 10));
@@ -86,6 +89,8 @@ public class GestionSocios extends JPanel {
 
         formulario.add(lblTipoCuenta);
         formulario.add(cmbTipo);
+        
+        
 
         //botones
         JPanel panelBotones = new JPanel(new GridLayout(2, 2, 8, 8));
@@ -127,7 +132,6 @@ public class GestionSocios extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				annadirSocios();
-				
 			}
 		});
         
@@ -184,14 +188,19 @@ public class GestionSocios extends JPanel {
 	    	if(!validarFormulario()) {
 	    		return;
 	    	}
+	    	if(!camposNumericos()) {
+	    		return;
+	    	}
 	    	
 	    	String nombre = txtNombre.getText().trim();
 	    	String apellidos = txtApellidos.getText().trim();
-	    	int telefono = leerTelefono();
-	    	String edad = txtEdad.getText().trim();
-	    	String tipo = cmbTipo.getActionCommand();
+	    	int telefono = Integer.parseInt(txtTelefono.getText().trim());
+	    	int edad = Integer.parseInt(txtEdad.getText().trim());
+	    	String tipo = cmbTipo.getSelectedItem().toString();
 	    	
 	    	dtm.addRow(new Object[] {nombre, apellidos, telefono, edad, tipo});
+	    	
+	    	actividades.cmbSocio.addItem(nombre + " " + apellidos);
 	    }
 	    
 	    private void modificarSocio() {
@@ -209,8 +218,8 @@ public class GestionSocios extends JPanel {
 	    	String nombre = txtNombre.getText().trim();
 	    	String apellidos = txtApellidos.getText().trim();
 	    	int telefono = Integer.parseInt(txtTelefono.getText().trim());
-	    	int edad = Integer.parseInt(txtTelefono.getText().trim());
-	    	String tipo = cmbTipo.getActionCommand();
+	    	int edad = Integer.parseInt(txtEdad.getText().trim());
+	    	String tipo = cmbTipo.getSelectedItem().toString();
 	    	
 	    	dtm.setValueAt(nombre, fila, 0);
 	    	dtm.setValueAt(apellidos, fila, 1);
@@ -248,6 +257,10 @@ public class GestionSocios extends JPanel {
 	    private void cargarSocioSeleccionado() {
 	    	int fila = tabla.getSelectedRow();
 	    	
+	    	if(fila == -1) {
+	    		return;
+	    	}
+	    	
 	    	txtNombre.setText(dtm.getValueAt(fila, 0).toString());
 	    	txtApellidos.setText(dtm.getValueAt(fila, 1).toString());
 	    	txtTelefono.setText(dtm.getValueAt(fila, 2).toString());
@@ -255,7 +268,20 @@ public class GestionSocios extends JPanel {
 	    	cmbTipo.setSelectedItem(dtm.getValueAt(fila, 4));
 	    }
 	    
+	    private boolean camposNumericos() {
+	    	try {
+	    		Integer.parseInt(txtTelefono.getText().trim());
+	    		Integer.parseInt(txtEdad.getText().trim());
+	    	} catch (NumberFormatException e) {
+				mostrarAviso("Teléfono y edad deben contener únicamente números");
+				return false;
+	    	}
+	    	return true;
+	    }
+	    
 	    private void mostrarAviso(String mensaje) {
 	    	JOptionPane.showMessageDialog(this, mensaje, "Aviso", JOptionPane.INFORMATION_MESSAGE);
 	    }
+	    
+
 }
