@@ -30,14 +30,16 @@ public class ActividadesReservas extends JPanel {
 	public JComboBox<String> cmbFecha;
 	public JComboBox<String> cmbPlazas;
 	
-	public JTable tabla2;
-	public DefaultTableModel dtm2;
-	public JScrollPane scroll2;
+	public JTable tablaActividades;
+	public JTable tablaReservas;
+	public DefaultTableModel dtmActividades;
+	public DefaultTableModel dtmReservas;
 	
 	public Graficas graficas;
 	private int[] reservasActividad = {0,0,0,0};
 
-	public JButton btnReservar;
+	public JButton btnNuevaReservar;
+	public JButton btnEliminarReserva;
 	
 	public ActividadesReservas(Graficas graficas) {
 		this.graficas = graficas;
@@ -51,7 +53,10 @@ public class ActividadesReservas extends JPanel {
 		lblActividad = new JLabel("Actividad:");
 		lblDia = new JLabel("Dia:");
 		lblNumPlazas = new JLabel("Número Plazas:");
-		btnReservar = new JButton("Reservar");
+		btnNuevaReservar = new JButton("Reservar");
+		btnEliminarReserva = new JButton("Eliminar");
+		tablaReservas = new JTable();
+		
 		cmbSocio = new JComboBox<>();
 		
 		String[] actividades = {" ", "Yoga", "Spinning", "Pilates", "CrossFit"};
@@ -84,81 +89,214 @@ public class ActividadesReservas extends JPanel {
 		formulario.add(lblNumPlazas);
 		formulario.add(cmbPlazas);
 		
-		formulario.add(btnReservar);
+		formulario.add(btnNuevaReservar);
+		formulario.add(btnEliminarReserva);
 		
-		//tabla
+		// TABLA ACTIVIDADES
 		String[] titulos = {
-			    "Actividad",
-			    "Aforo Máximo",
-			    "Plazas Disponibles"
-			};
-		dtm2 = new DefaultTableModel(titulos, 0);
+		        "Actividad",
+		        "Aforo Máximo",
+		        "Plazas Disponibles"
+		};
 
-		dtm2.addRow(new Object[]{"Yoga", 20, 20});
-		dtm2.addRow(new Object[]{"Spinning", 25, 25});
-		dtm2.addRow(new Object[]{"Pilates", 18, 18});
-		dtm2.addRow(new Object[]{"CrossFit", 15, 15});
+		dtmActividades = new DefaultTableModel(titulos, 0);
 
-		tabla2 = new JTable(dtm2);
+		dtmActividades.addRow(new Object[]{"Yoga", 20, 20});
+		dtmActividades.addRow(new Object[]{"Spinning", 25, 25});
+		dtmActividades.addRow(new Object[]{"Pilates", 18, 18});
+		dtmActividades.addRow(new Object[]{"CrossFit", 15, 15});
 
-		scroll2 = new JScrollPane(tabla2);
+		tablaActividades = new JTable(dtmActividades);
+
+		JScrollPane scrollActividades = new JScrollPane(tablaActividades);
+
+		// TABLA RESERVAS
+		String[] titulosReservas = {
+		        "Socio",
+		        "Actividad",
+		        "Día",
+		        "Número Plazas"
+		};
+
+		dtmReservas = new DefaultTableModel(titulosReservas, 0);
+
+		tablaReservas = new JTable(dtmReservas);
+
+		JScrollPane scrollReservas = new JScrollPane(tablaReservas);
+
+		// PANEL CON LAS DOS TABLAS
+		JPanel panelTablas = new JPanel(new GridLayout(2,1,5,5));
+
+		panelTablas.add(scrollActividades);
+		panelTablas.add(scrollReservas);
 
 		panelActividad.add(formulario, BorderLayout.NORTH);
-		panelActividad.add(scroll2, BorderLayout.CENTER);
-
+		panelActividad.add(panelTablas, BorderLayout.CENTER);
+		
 		setLayout(new BorderLayout());
 		add(panelActividad, BorderLayout.CENTER);
 		
-		btnReservar.addActionListener(new ActionListener() {
+		btnNuevaReservar.addActionListener(new ActionListener() {
+
+		    @Override
+		    public void actionPerformed(ActionEvent e) {
+
+		        if (cmbSocio.getSelectedItem() == null) {
+		            JOptionPane.showMessageDialog(
+		                    ActividadesReservas.this,
+		                    "Selecciona un socio");
+		            return;
+		        }
+
+		        if (cmbActividades.getSelectedIndex() == 0) {
+		            JOptionPane.showMessageDialog(
+		                    ActividadesReservas.this,
+		                    "Selecciona una actividad");
+		            return;
+		        }
+
+		        if (cmbFecha.getSelectedIndex() == 0) {
+		            JOptionPane.showMessageDialog(
+		                    ActividadesReservas.this,
+		                    "Selecciona un día");
+		            return;
+		        }
+
+		        if (cmbPlazas.getSelectedIndex() == 0) {
+		            JOptionPane.showMessageDialog(
+		                    ActividadesReservas.this,
+		                    "Selecciona plazas");
+		            return;
+		        }
+		        
+
+
+		        int fila = cmbActividades.getSelectedIndex() - 1;
+
+		        int plazas = Integer.parseInt(
+		                cmbPlazas.getSelectedItem().toString());
+
+		        int disponibles = Integer.parseInt(
+		                dtmActividades.getValueAt(fila, 2).toString());
+
+		        if (plazas > disponibles) {
+
+		            JOptionPane.showMessageDialog(
+		                    ActividadesReservas.this,
+		                    "No hay plazas suficientes");
+
+		            return;
+		        }
+
+		        disponibles -= plazas;
+
+		        dtmActividades.setValueAt(disponibles, fila, 2);
+
+		        dtmReservas.addRow(new Object[] {
+		                cmbSocio.getSelectedItem(),
+		                cmbActividades.getSelectedItem(),
+		                cmbFecha.getSelectedItem(),
+		                plazas
+		        });
+
+		        reservasActividad[fila] += plazas;
+
+		        graficas.actualizarGrafica(reservasActividad);
+
+		        JOptionPane.showMessageDialog(
+		                ActividadesReservas.this,
+		                "Reserva realizada correctamente");
+		    }
+		});
+		
+		btnEliminarReserva.addActionListener(new ActionListener() {
 			
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				if (cmbSocio.getSelectedItem() == null) {
-					JOptionPane.showMessageDialog(ActividadesReservas.this,
-					        "Selecciona un socio");
-			        return;
-			    }
-
-			    if (cmbActividades.getSelectedIndex() == 0) {
-			        JOptionPane.showMessageDialog(ActividadesReservas.this,
-			                "Selecciona una actividad");
-			        return;
-			    }
-
-			    if (cmbPlazas.getSelectedIndex() == 0) {
-			        JOptionPane.showMessageDialog(ActividadesReservas.this,
-			                "Selecciona plazas");
-			        return;
-			    }
-
-			    int fila = cmbActividades.getSelectedIndex() - 1;
-
-			    int plazas =
-			            Integer.parseInt(cmbPlazas.getSelectedItem().toString());
-
-			    int disponibles =
-			            Integer.parseInt(dtm2.getValueAt(fila, 2).toString());
-
-			    if (plazas > disponibles) {
-
-			        JOptionPane.showMessageDialog(ActividadesReservas.this,
-			                "No hay plazas suficientes");
-
-			        return;
-			    }
-			    disponibles -= plazas;
-
-			    dtm2.setValueAt(disponibles, fila, 2);
-
-			    reservasActividad[fila] += plazas;
-
-			    graficas.actualizarGrafica(reservasActividad);
-
-			    JOptionPane.showMessageDialog(ActividadesReservas.this,
-			            "Reserva realizada correctamente");
+				eliminarReserva();
 				
 			}
 		});
 	}
+	
+    private void annadirReservas() {
+    	String socio = cmbSocio.toString();
+    	String actividad = cmbActividades.toString();
+    	String fecha = cmbFecha.toString();
+    	String plazas = cmbPlazas.toString();
+
+    	dtmActividades.addRow(new Object[] {socio, actividad, fecha, plazas});
+
+    }
+	
+    private void eliminarReserva() {
+
+        int fila = tablaReservas.getSelectedRow();
+
+        if (fila == -1) {
+            mostrarAviso("Seleccione una reserva para eliminarla.");
+            return;
+        }
+
+        String socio = (String) dtmReservas.getValueAt(fila, 0);
+        String actividad = (String) dtmReservas.getValueAt(fila, 1);
+
+        int plazas = Integer.parseInt(
+                dtmReservas.getValueAt(fila, 3).toString());
+
+        int respuesta = JOptionPane.showConfirmDialog(
+                this,
+                "¿Quieres eliminar a " + socio + " - " + actividad + "?",
+                "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION);
+
+        if (respuesta == JOptionPane.YES_OPTION) {
+
+            int indiceActividad = -1;
+
+            if (actividad.equals("Yoga")) {
+                indiceActividad = 0;
+            } else if (actividad.equals("Spinning")) {
+                indiceActividad = 1;
+            } else if (actividad.equals("Pilates")) {
+                indiceActividad = 2;
+            } else if (actividad.equals("CrossFit")) {
+                indiceActividad = 3;
+            }
+
+            if (indiceActividad != -1) {
+
+                // Restar del gráfico
+                reservasActividad[indiceActividad] -= plazas;
+
+                // Devolver plazas disponibles
+                int disponibles = Integer.parseInt(
+                        dtmActividades.getValueAt(indiceActividad, 2).toString());
+
+                dtmActividades.setValueAt(
+                        disponibles + plazas,
+                        indiceActividad,
+                        2);
+
+                // Actualizar gráfica
+                graficas.actualizarGrafica(reservasActividad);
+            }
+
+            dtmReservas.removeRow(fila);
+        }
+
+        tablaReservas.clearSelection();
+
+        cmbSocio.setSelectedIndex(-1);
+        cmbActividades.setSelectedIndex(0);
+        cmbFecha.setSelectedIndex(0);
+        cmbPlazas.setSelectedIndex(0);
+    }
+	
+	  private void mostrarAviso(String mensaje) {
+	    	JOptionPane.showMessageDialog(this, mensaje, "Aviso", JOptionPane.INFORMATION_MESSAGE);
+	    }
+	
+	
 
 }

@@ -102,7 +102,6 @@ public class GestionSocios extends JPanel {
         panelBotones.add(altaSocio);
         panelBotones.add(modificarSocio);
         panelBotones.add(eliminarSocio);
-        panelBotones.add(new JLabel());
         
 
         //tabla
@@ -128,7 +127,7 @@ public class GestionSocios extends JPanel {
         
         //acción botón alta socio
         altaSocio.addActionListener(new ActionListener() {
-			
+        	
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				annadirSocios();
