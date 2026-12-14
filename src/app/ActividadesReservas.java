@@ -1,6 +1,8 @@
 package app;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -14,22 +16,25 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
 public class ActividadesReservas extends JPanel {
 	
-	// LABELS
+	//labels
+	public JLabel lblTitulo;
 	public JLabel lblSocio;
 	public JLabel lblActividad;
 	public JLabel lblDia;
 	public JLabel lblNumPlazas;
 	
-	// CAMPOS
+	//campos
 	public JComboBox<String> cmbSocio;
 	public JComboBox<String> cmbActividades;
 	public JComboBox<String> cmbFecha;
 	public JComboBox<String> cmbPlazas;
 	
+	//tabla
 	public JTable tablaActividades;
 	public JTable tablaReservas;
 	public DefaultTableModel dtmActividades;
@@ -47,9 +52,16 @@ public class ActividadesReservas extends JPanel {
 		   panelActividad.setBorder(
 	                BorderFactory.createEmptyBorder(15, 15, 15, 15));		
 	        JPanel formulario = new JPanel(new GridLayout(5, 2, 8, 8));
+	         panelActividad.setBackground(Color.LIGHT_GRAY);
+	         formulario.setBackground(Color.LIGHT_GRAY);
+	 		JPanel panelSuperior = new JPanel(new BorderLayout());
 		
-		
-		lblSocio = new JLabel("Socio existente:");
+	    lblTitulo = new JLabel("Gestión de Actividades y Reservas");
+	    lblTitulo.setHorizontalAlignment(SwingConstants.CENTER);
+	    lblTitulo.setFont(new Font("Arial", Font.BOLD, 24));	
+	    lblTitulo.setBorder(BorderFactory.createEmptyBorder(5, 0, 15, 0));
+
+	    lblSocio = new JLabel("Socio existente:");
 		lblActividad = new JLabel("Actividad:");
 		lblDia = new JLabel("Dia:");
 		lblNumPlazas = new JLabel("Número Plazas:");
@@ -130,7 +142,11 @@ public class ActividadesReservas extends JPanel {
 		panelTablas.add(scrollActividades);
 		panelTablas.add(scrollReservas);
 
-		panelActividad.add(formulario, BorderLayout.NORTH);
+
+		panelSuperior.add(lblTitulo, BorderLayout.NORTH);
+		panelSuperior.add(formulario, BorderLayout.CENTER);
+
+		panelActividad.add(panelSuperior, BorderLayout.NORTH);
 		panelActividad.add(panelTablas, BorderLayout.CENTER);
 		
 		setLayout(new BorderLayout());
@@ -142,34 +158,25 @@ public class ActividadesReservas extends JPanel {
 		    public void actionPerformed(ActionEvent e) {
 
 		        if (cmbSocio.getSelectedItem() == null) {
-		            JOptionPane.showMessageDialog(
-		                    ActividadesReservas.this,
-		                    "Selecciona un socio");
+		            mostrarAviso("Selecciona un socio");
 		            return;
 		        }
 
 		        if (cmbActividades.getSelectedIndex() == 0) {
-		            JOptionPane.showMessageDialog(
-		                    ActividadesReservas.this,
-		                    "Selecciona una actividad");
+		        	mostrarAviso("Selecciona una actividad");
 		            return;
 		        }
 
 		        if (cmbFecha.getSelectedIndex() == 0) {
-		            JOptionPane.showMessageDialog(
-		                    ActividadesReservas.this,
-		                    "Selecciona un día");
+		            mostrarAviso("Selecciona una fecha");
 		            return;
 		        }
 
 		        if (cmbPlazas.getSelectedIndex() == 0) {
-		            JOptionPane.showMessageDialog(
-		                    ActividadesReservas.this,
-		                    "Selecciona plazas");
+		        	mostrarAviso("Selecciona un número de plazas");
 		            return;
 		        }
 		        
-
 
 		        int fila = cmbActividades.getSelectedIndex() - 1;
 
@@ -180,11 +187,7 @@ public class ActividadesReservas extends JPanel {
 		                dtmActividades.getValueAt(fila, 2).toString());
 
 		        if (plazas > disponibles) {
-
-		            JOptionPane.showMessageDialog(
-		                    ActividadesReservas.this,
-		                    "No hay plazas suficientes");
-
+		        	mostrarAviso("No hay plazas suficientes");
 		            return;
 		        }
 
@@ -203,9 +206,7 @@ public class ActividadesReservas extends JPanel {
 
 		        graficas.actualizarGrafica(reservasActividad);
 
-		        JOptionPane.showMessageDialog(
-		                ActividadesReservas.this,
-		                "Reserva realizada correctamente");
+		        JOptionPane.showMessageDialog(ActividadesReservas.this, "Reserva realizada correctamente");
 		    }
 		});
 		
@@ -214,7 +215,6 @@ public class ActividadesReservas extends JPanel {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				eliminarReserva();
-				
 			}
 		});
 	}
@@ -237,18 +237,14 @@ public class ActividadesReservas extends JPanel {
             mostrarAviso("Seleccione una reserva para eliminarla.");
             return;
         }
-
+        
         String socio = (String) dtmReservas.getValueAt(fila, 0);
         String actividad = (String) dtmReservas.getValueAt(fila, 1);
 
-        int plazas = Integer.parseInt(
-                dtmReservas.getValueAt(fila, 3).toString());
+        int plazas = Integer.parseInt(dtmReservas.getValueAt(fila, 3).toString());
 
         int respuesta = JOptionPane.showConfirmDialog(
-                this,
-                "¿Quieres eliminar a " + socio + " - " + actividad + "?",
-                "Confirmar eliminación",
-                JOptionPane.YES_NO_OPTION);
+        		this, "¿Quieres eliminar a " + socio + " - " + actividad + "?", "Confirmar eliminación", JOptionPane.YES_NO_OPTION);
 
         if (respuesta == JOptionPane.YES_OPTION) {
 
@@ -265,18 +261,15 @@ public class ActividadesReservas extends JPanel {
             }
 
             if (indiceActividad != -1) {
-
-                // Restar del gráfico
+            	
+                //restar del gráfico
                 reservasActividad[indiceActividad] -= plazas;
 
-                // Devolver plazas disponibles
+                //devolver plazas disponibles
                 int disponibles = Integer.parseInt(
                         dtmActividades.getValueAt(indiceActividad, 2).toString());
 
-                dtmActividades.setValueAt(
-                        disponibles + plazas,
-                        indiceActividad,
-                        2);
+                dtmActividades.setValueAt(disponibles + plazas, indiceActividad,2);
 
                 // Actualizar gráfica
                 graficas.actualizarGrafica(reservasActividad);
@@ -295,7 +288,7 @@ public class ActividadesReservas extends JPanel {
 	
 	  private void mostrarAviso(String mensaje) {
 	    	JOptionPane.showMessageDialog(this, mensaje, "Aviso", JOptionPane.INFORMATION_MESSAGE);
-	    }
+	  }
 	
 	
 

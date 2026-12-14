@@ -1,5 +1,7 @@
 package app;
 
+import java.awt.Color;
+
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
@@ -24,7 +26,7 @@ public class Principal extends JFrame {
         pestanas.addTab("Actividades y reservas", actividades);
         pestanas.addTab("Gráficas", graficas);
         pestanas.addTab("Ocupación", ocupacion);
-
+        
         add(pestanas);
 	}
 	public static void main(String[] args) {

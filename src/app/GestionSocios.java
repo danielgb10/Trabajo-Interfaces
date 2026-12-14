@@ -1,6 +1,8 @@
 package app;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.Window;
 import java.awt.event.ActionEvent;
@@ -17,6 +19,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
@@ -24,6 +27,7 @@ import javax.swing.table.DefaultTableModel;
 public class GestionSocios extends JPanel {
 
     // LABELS
+	public JLabel lblTitulo;
     public JLabel lblNombre;
     public JLabel lblApellidos;
     public JLabel lblTelefono;
@@ -56,10 +60,19 @@ public class GestionSocios extends JPanel {
         JPanel panelSocios = new JPanel(new BorderLayout(10, 10));
         panelSocios.setBorder(
                 BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        JPanel panelSuperior = new JPanel(new BorderLayout());
         
-        //formulario
+        //formulario        
         JPanel formulario = new JPanel(new GridLayout(5, 2, 8, 8));
-
+        panelSocios.setBackground(Color.LIGHT_GRAY);
+        formulario.setBackground(Color.LIGHT_GRAY);
+        formulario.setBorder(BorderFactory.createTitledBorder("Datos del Socio"));
+        
+        lblTitulo = new JLabel("Gestión de Socios");
+        lblTitulo.setHorizontalAlignment(SwingConstants.CENTER);
+        lblTitulo.setFont(new Font("Arial", Font.BOLD, 24));
+        lblTitulo.setBorder(BorderFactory.createEmptyBorder(15, 0, 15, 0));
+        
         lblNombre = new JLabel("Nombre:");
         lblApellidos = new JLabel("Apellidos:");
         lblTelefono = new JLabel("Teléfono:");
@@ -74,7 +87,7 @@ public class GestionSocios extends JPanel {
         String[] tipo = {" ", "Básica", "Completa", "Estudiante"};
 
         cmbTipo = new JComboBox<>(tipo);
-
+        
         formulario.add(lblNombre);
         formulario.add(txtNombre);
 
@@ -90,10 +103,9 @@ public class GestionSocios extends JPanel {
         formulario.add(lblTipoCuenta);
         formulario.add(cmbTipo);
         
-        
 
         //botones
-        JPanel panelBotones = new JPanel(new GridLayout(2, 2, 8, 8));
+        JPanel panelBotones = new JPanel(new GridLayout(1, 3, 10, 10));
 
         altaSocio = new JButton("ALTA SOCIO");
         modificarSocio = new JButton("MODIFICAR SOCIO");
@@ -101,8 +113,7 @@ public class GestionSocios extends JPanel {
 
         panelBotones.add(altaSocio);
         panelBotones.add(modificarSocio);
-        panelBotones.add(eliminarSocio);
-        
+        panelBotones.add(eliminarSocio);        
 
         //tabla
         String[] titulos = {
@@ -118,9 +129,12 @@ public class GestionSocios extends JPanel {
 
         scroll = new JScrollPane(tabla);
 
-        panelSocios.add(formulario, BorderLayout.NORTH);
+        panelSuperior.add(lblTitulo, BorderLayout.NORTH);
+        panelSuperior.add(formulario, BorderLayout.CENTER);
+
+        panelSocios.add(panelSuperior, BorderLayout.NORTH);
         panelSocios.add(scroll, BorderLayout.CENTER);
-        panelSocios.add(panelBotones, BorderLayout.SOUTH);        
+        panelSocios.add(panelBotones, BorderLayout.SOUTH);     
         
         setLayout(new BorderLayout());
         add(panelSocios, BorderLayout.CENTER);
