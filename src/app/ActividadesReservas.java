@@ -47,7 +47,8 @@ public class ActividadesReservas extends JPanel {
 	public JButton btnEliminarReserva;
 	
 	public ActividadesReservas(Graficas graficas) {
-		this.graficas = graficas;
+		this.graficas = graficas; //guarda la referencia a la ventana de gráficas
+
 		JPanel panelActividad = new JPanel(new BorderLayout(10, 10));
 		   panelActividad.setBorder(
 	                BorderFactory.createEmptyBorder(15, 15, 15, 15));		
@@ -71,9 +72,11 @@ public class ActividadesReservas extends JPanel {
 		
 		cmbSocio = new JComboBox<>();
 		
+		//desplegable con las actividades disponibles
 		String[] actividades = {" ", "Yoga", "Spinning", "Pilates", "CrossFit"};
 		cmbActividades = new JComboBox<>(actividades);
 		
+        //desplegable con los días disponibles
 		String[] dias = {
 				" ",
 				"Lunes",
@@ -111,8 +114,10 @@ public class ActividadesReservas extends JPanel {
 		        "Plazas Disponibles"
 		};
 
+        //tabla que almacena las actividades con su aforo
 		dtmActividades = new DefaultTableModel(titulos, 0);
 
+        //carga inicial del aforo de cada actividad
 		dtmActividades.addRow(new Object[]{"Yoga", 20, 20});
 		dtmActividades.addRow(new Object[]{"Spinning", 25, 25});
 		dtmActividades.addRow(new Object[]{"Pilates", 18, 18});
@@ -130,6 +135,7 @@ public class ActividadesReservas extends JPanel {
 		        "Número Plazas"
 		};
 
+        // tabla donde se guardan las reservas realizadas
 		dtmReservas = new DefaultTableModel(titulosReservas, 0);
 
 		tablaReservas = new JTable(dtmReservas);
@@ -156,6 +162,7 @@ public class ActividadesReservas extends JPanel {
 
 		    @Override
 		    public void actionPerformed(ActionEvent e) {
+                //validación de campos obligatorios
 
 		        if (cmbSocio.getSelectedItem() == null) {
 		            mostrarAviso("Selecciona un socio");
@@ -177,24 +184,29 @@ public class ActividadesReservas extends JPanel {
 		            return;
 		        }
 		        
-
+                //obtiene la actividad seleccionada
 		        int fila = cmbActividades.getSelectedIndex() - 1;
-
+                
+		        //número de plazas solicitadas
 		        int plazas = Integer.parseInt(
 		                cmbPlazas.getSelectedItem().toString());
-
+                
+		        //calcula las plazas disponibles actualmente
 		        int disponibles = Integer.parseInt(
 		                dtmActividades.getValueAt(fila, 2).toString());
 
+                //control de aforo máximo
 		        if (plazas > disponibles) {
 		        	mostrarAviso("No hay plazas suficientes");
 		            return;
 		        }
 
+                //actualiza las plazas libres
 		        disponibles -= plazas;
 
 		        dtmActividades.setValueAt(disponibles, fila, 2);
 
+                //guarda la reserva en la tabla
 		        dtmReservas.addRow(new Object[] {
 		                cmbSocio.getSelectedItem(),
 		                cmbActividades.getSelectedItem(),
@@ -202,6 +214,7 @@ public class ActividadesReservas extends JPanel {
 		                plazas
 		        });
 
+                //actualiza los datos de la gráfica
 		        reservasActividad[fila] += plazas;
 
 		        graficas.actualizarGrafica(reservasActividad);
@@ -229,6 +242,7 @@ public class ActividadesReservas extends JPanel {
 
     }
 	
+    //elimina una reserva y devuelve las plazas al aforo disponible
     private void eliminarReserva() {
 
         int fila = tablaReservas.getSelectedRow();
@@ -271,7 +285,7 @@ public class ActividadesReservas extends JPanel {
 
                 dtmActividades.setValueAt(disponibles + plazas, indiceActividad,2);
 
-                // Actualizar gráfica
+                //actualizar gráfica
                 graficas.actualizarGrafica(reservasActividad);
             }
 
@@ -285,7 +299,8 @@ public class ActividadesReservas extends JPanel {
         cmbFecha.setSelectedIndex(0);
         cmbPlazas.setSelectedIndex(0);
     }
-	
+    
+    //muestra mensajes informativos y de validación al usuario
 	  private void mostrarAviso(String mensaje) {
 	    	JOptionPane.showMessageDialog(this, mensaje, "Aviso", JOptionPane.INFORMATION_MESSAGE);
 	  }

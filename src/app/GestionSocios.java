@@ -51,7 +51,8 @@ public class GestionSocios extends JPanel {
     public JTable tabla;
     public JScrollPane scroll;
     
-    private ActividadesReservas actividades;
+    private ActividadesReservas actividades; // referencia a la pestaña de Actividades y Reservas para compartir socios
+
 
     public GestionSocios(ActividadesReservas actividades) {
     	this.actividades = actividades;
@@ -148,7 +149,8 @@ public class GestionSocios extends JPanel {
 			}
 		});
         
-        tabla.getSelectionModel().addListSelectionListener(
+        tabla.getSelectionModel().addListSelectionListener( // permite cargar los datos del socio seleccionado en el formulario
+
         		new ListSelectionListener() {
 					
 					@Override
@@ -180,6 +182,7 @@ public class GestionSocios extends JPanel {
 		});
 		}
     
+    	// comprueba que el campo nombre no esté vacío
 	    private boolean validarFormulario() {
 	    	String nombre = txtNombre.getText();
 	    	
@@ -213,9 +216,11 @@ public class GestionSocios extends JPanel {
 	    	
 	    	dtm.addRow(new Object[] {nombre, apellidos, telefono, edad, tipo});
 	    	
-	    	actividades.cmbSocio.addItem(nombre + " " + apellidos);
+	    	actividades.cmbSocio.addItem(nombre + " " + apellidos); //añadir el socio al desplegable de la pestaña Actividades y Reservas
+
 	    }
 	    
+	    //modifica la información del socio seleccionado en la tabla
 	    private void modificarSocio() {
 	    	int fila = tabla.getSelectedRow();
 	    	
@@ -234,6 +239,7 @@ public class GestionSocios extends JPanel {
 	    	int edad = Integer.parseInt(txtEdad.getText().trim());
 	    	String tipo = cmbTipo.getSelectedItem().toString();
 	    	
+	    	// obtiene el nombre almacenado en la columna de la fila seleccionada
 	    	dtm.setValueAt(nombre, fila, 0);
 	    	dtm.setValueAt(apellidos, fila, 1);
 	    	dtm.setValueAt(telefono, fila, 2);
@@ -241,6 +247,7 @@ public class GestionSocios extends JPanel {
 	    	dtm.setValueAt(tipo, fila, 4);
 	    }
 	    
+	    //elimina un socio tras confirmar
 	    private void eliminarSocio() {
 	    	int fila = tabla.getSelectedRow();
 	    	
@@ -267,6 +274,7 @@ public class GestionSocios extends JPanel {
 	    	txtNombre.requestFocusInWindow(); // para que txtNombre reciba el foco del teclado
 	    }
 	    
+	   //carga en el formulario los datos de la fila seleccionada
 	    private void cargarSocioSeleccionado() {
 	    	int fila = tabla.getSelectedRow();
 	    	
@@ -292,6 +300,7 @@ public class GestionSocios extends JPanel {
 	    	return true;
 	    }
 	    
+	    //muestra mensajes informativos y de validación al usuario
 	    private void mostrarAviso(String mensaje) {
 	    	JOptionPane.showMessageDialog(this, mensaje, "Aviso", JOptionPane.INFORMATION_MESSAGE);
 	    }
